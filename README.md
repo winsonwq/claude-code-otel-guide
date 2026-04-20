@@ -18,8 +18,6 @@ Claude Code ──→ relay ──→ OTel ────────────�
 
 两条路径共享同一个 Jaeger service，数据互补便于完整分析。
 
-![Jaeger Overview](./jaeger-overview.png)
-
 ---
 
 ## 安装
@@ -145,7 +143,47 @@ relay 默认监听 `http://localhost:8080`。
 2. **查找 Trace**：点击 "Find Traces"
 3. **查看结构**：点击某条 trace 查看 spans 树形结构
 
-![Trace Tree](./jaeger-trace-tree.png)
+![Trace List](./jaeger-trace-list.png)
+
+#### Trace 列表
+
+上图展示了 trace 列表，每个 trace 显示：
+- **Spans 数量**：如 "6 Spans" 表示这条 trace 包含 6 个 span
+- **Service 名称**：所有 trace 都在 `claude-code` service 下
+- **时间戳**：trace 发生的时间
+- **相对时间**：如 "2 hours ago"
+
+![Trace Detail](./jaeger-trace-detail.png)
+
+#### Trace 详情
+
+点击某条 trace 后进入详情页：
+
+- **左侧 Timeline**：显示各 span 的时间线，可以缩放和拖动
+- **右侧 Span 列表**：展示所有 spans 的层级关系
+  - `claude_code.skill` - Skill 调用（relay 岔路产生）
+  - `claude_code.session_summary` - Session 汇总信息
+  - `claude_code.interaction` - 交互（主路产生）
+  - `claude_code.llm_request` - LLM 请求（主路产生）
+
+![Span Detail](./jaeger-span-detail.png)
+
+#### Span 属性
+
+点击某个 span 可以查看详细属性：
+
+| 属性 | 说明 | 来源 |
+|------|------|------|
+| `skill.name` | Skill 名称，如 `weather-checker`、`nested-test-skill` | relay 岔路 |
+| `skill.input_tokens` | 输入 token 数量 | relay 岔路 |
+| `skill.output_tokens` | 输出 token 数量 | relay 岔路 |
+| `skill.cache_read_tokens` | 缓存读取 token 数量 | relay 岔路 |
+| `skill.nested_tools` | 嵌套调用的 tool 列表，如 `["Bash", "Read"]` | relay 岔路 |
+| `skill.child_skills` | 子 Skill 列表 | relay 岔路 |
+| `skill.depth` | 调用深度（顶层为 1） | relay 岔路 |
+| `skill.total_tool_calls` | 总 tool 调用次数 | relay 岔路 |
+| `session.id` | Claude Code session ID | relay 岔路 |
+| `user.id` | 用户标识 | relay 岔路 |
 
 ### API 查询
 
@@ -158,6 +196,9 @@ curl -s "http://127.0.0.1:16686/api/traces?service=claude-code" | jq '.'
 
 # 查询最新 trace
 curl -s "http://127.0.0.1:16686/api/traces?service=claude-code" | jq '.data[0]'
+
+# 查询具体 trace 的所有 spans
+curl -s "http://127.0.0.1:16686/api/traces/<trace_id>" | jq '.data[0].spans[]'
 ```
 
 ### 端口说明
@@ -196,7 +237,7 @@ export OTEL_SERVICE_NAME=claude-code
 # 4. 运行 Claude Code
 claude -p "use nested-test-skill"
 
-# 5. 查看结果（打开 http://127.0.0.1:16686，选择 service: claaude-code）
+# 5. 查看结果（打开 http://127.0.0.1:16686，选择 service: claude-code）
 ```
 
 ### 仅主路（仅 CLI 原生 OTel）
