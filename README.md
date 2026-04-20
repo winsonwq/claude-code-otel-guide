@@ -18,7 +18,7 @@ Claude Code ──→ relay ──→ OTel ────────────�
 
 两条路径共享同一个 Jaeger service，数据互补便于完整分析。
 
-![Jaeger Overview](/claude-code-otel-guide/jaeger-overview.png)
+![Jaeger Overview](./jaeger-overview.png)
 
 ---
 
@@ -145,7 +145,7 @@ relay 默认监听 `http://localhost:8080`。
 2. **查找 Trace**：点击 "Find Traces"
 3. **查看结构**：点击某条 trace 查看 spans 树形结构
 
-![Trace Tree](/claude-code-otel-guide/jaeger-trace-tree.png)
+![Trace Tree](./jaeger-trace-tree.png)
 
 ### API 查询
 
